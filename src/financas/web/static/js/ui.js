@@ -190,3 +190,20 @@ function toast(texto, tom) {
   setTimeout(() => no.classList.add("sai"), 2600);
   setTimeout(() => no.remove(), 3000);
 }
+
+/* POST para a API local (exige o cabeçalho X-Financas e JSON). */
+async function enviar(nome, corpo) {
+  const resposta = await fetch("/api/" + nome, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Financas": "1" },
+    body: JSON.stringify(corpo || {}),
+  });
+  let dados = {};
+  try {
+    dados = await resposta.json();
+  } catch (exc) {
+    dados = {};
+  }
+  if (!resposta.ok) throw new Error(dados.erro || "erro " + resposta.status);
+  return dados;
+}

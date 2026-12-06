@@ -6,22 +6,6 @@ function pctTaxa(v) {
   return v == null ? "—" : fmtNum(Number(v) * 100, 2).replace(/,?0+$/, "") + "%";
 }
 
-async function enviar(nome, corpo) {
-  const resposta = await fetch("/api/" + nome, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Financas": "1" },
-    body: JSON.stringify(corpo || {}),
-  });
-  let dados = {};
-  try {
-    dados = await resposta.json();
-  } catch (exc) {
-    dados = {};
-  }
-  if (!resposta.ok) throw new Error(dados.erro || "erro " + resposta.status);
-  return dados;
-}
-
 function vistaCasa(dados) {
   const esconder = esconderLigado();
   const raiz = h("div", { class: "vista" });
