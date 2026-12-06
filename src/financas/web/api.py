@@ -982,8 +982,22 @@ def geral(db, params: dict) -> dict:
     return _geral(db, params)
 
 
+def mes(db, params: dict) -> dict:
+    from financas.web.mensal import mes as _mes
+
+    return _mes(db, params)
+
+
+def fluxo(db, params: dict) -> dict:
+    from financas.web.mensal import fluxo as _fluxo
+
+    return _fluxo(db, params)
+
+
 GET = {
     "geral": geral,
+    "mes": mes,
+    "fluxo": fluxo,
     "resumo": resumo,
     "investimentos": investimentos,
     "posicoes": posicoes,
