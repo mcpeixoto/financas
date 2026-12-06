@@ -41,42 +41,69 @@ Para cada fonte: `uv run financas setup <fonte>`. A especificação de cada API 
 
 Por omissão, `--since` é o dia 1 do mês anterior. Os movimentos não se duplicam (a chave é `(source, ext_id)`).
 
-## Dashboard
+## Página local
 
-O dashboard é uma página HTML própria, servida por um servidor local só em `http://127.0.0.1:8501`. Responde a três perguntas: quanto tenho e onde, se sou bom investidor, e para onde vai o dinheiro. Não precisa de build nem de internet: o servidor é a biblioteca padrão do Python e os gráficos usam o Plotly que vem com o pacote.
+A página é uma app HTML própria, servida só em `http://127.0.0.1:8501` enquanto o comando corre. Não precisa de build nem de internet: o servidor é a biblioteca padrão do Python e os gráficos usam o Plotly que vem com o pacote. Tem modo claro e escuro, barra lateral, paleta de pesquisa (⌘K ou `/`) e atalhos `g` + letra para mudar de página.
 
 ```bash
 uv run financas web
 uv run financas web --porta 8502
+uv run financas web --demo
 ```
 
-`financas dashboard` é o nome antigo do mesmo comando.
+`--demo` gera dados inventados numa pasta temporária e não toca nos teus. Serve para experimentar a página sem contas ligadas. `financas dashboard` é o nome antigo de `financas web`.
 
-Há seis separadores:
+| Grupo | Página | O que responde |
+|---|---|---|
+| | **Visão geral** | Património e variação, este mês contra a média, alertas, próximas cobranças |
+| Dia a dia | **Mês a mês** | Recebi, gastei, poupei e saldo de cada mês; cascata do mês escolhido |
+| | **Gastos** | Por categoria ou por grupo, comerciantes, dia da semana |
+| | **Fluxo** | Para onde vai o dinheiro (Sankey), gasto por dia, gastos fora do habitual |
+| | **Movimentos** | Pesquisa, filtros e correção de categoria, que grava uma regra em `data/categorias.toml` |
+| | **Subscrições** | Custo por mês e por ano, próxima cobrança, subidas de preço |
+| Património | **Património** | Evolução, liquidez, variação mensal (poupança contra valorização), concentração |
+| | **Investimentos** | Depositado, valor, ganho e XIRR por plataforma, contra o MSCI World (IWDA.AS) |
+| | **Posições** | Ganho latente e realizado de cada posição |
+| Planeamento | **Orçamentos** | Limite por categoria ou grupo, projeção para o fim do mês |
+| | **Objetivos** | Reserva de emergência, entrada da casa e objetivos teus, com data prevista |
+| | **Casa** | Que crédito habitação consegues hoje (ver abaixo) |
+| Sistema | **Estado** | Estado de cada fonte e validade dos consentimentos |
+| | **Definições** | Tema, esconder valores, pasta dos dados, grupos, regras do crédito |
 
-- **Resumo** — património, variação, alocação, avisos e um veredicto em frases;
-- **Investimentos** — depositado, valor, ganho e XIRR por plataforma, contra o MSCI World (IWDA.AS);
-- **Posições** — ganho latente e realizado de cada posição, capital investido e valor de mercado ao longo do tempo, e estatísticas dos negócios fechados;
-- **Gastos** — categorias, comerciantes, subscrições, dia da semana e taxa de poupança;
-- **Movimentos** — pesquisa, filtros e correção de categoria, que grava uma regra no início de `data/categorias.toml`;
-- **Estado** — estado de cada fonte e validade dos consentimentos.
-
-«Esconder valores» vem ligado: só aparecem percentagens, pesos e índices com base 100. «Atualizar agora» corre `financas run --no-notify` em segundo plano.
+Os valores em euros aparecem por omissão. «Esconder valores» (ou a tecla `e`) deixa só percentagens, pesos e índices; nesse modo a API não devolve nenhum euro. «Atualizar agora» corre `financas run --no-notify` em segundo plano.
 
 O servidor só aceita pedidos com `Host` local, e os pedidos que alteram dados exigem um cabeçalho próprio, para que nenhuma outra página aberta no browser lhe consiga falar.
 
-Para o deixar sempre a correr no macOS, o launchd abre um applet. O TCC não deixa o agente ler `~/Documents` diretamente.
+### Casa: que crédito consigo hoje
 
-1. Criar o applet: `osacompile -o ~/Applications/FinancasDashboard.app -e 'do shell script "/bin/zsh <repo>/scripts/run_dashboard.sh"'`.
-2. Copiar `scripts/local.financas.dashboard.plist` para `~/Library/LaunchAgents/` e trocar `__HOME__` pelo teu `$HOME`.
-3. Carregar: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.financas.dashboard.plist`.
+Simula o crédito habitação pelas regras públicas em vigor, guardadas com data e fonte em `src/financas/regras/credito.toml`: limites do Banco de Portugal (taxa de esforço com choque de taxa, LTV, prazo máximo por idade), IMT, Imposto do Selo, custos de escritura e registo, isenções para jovens até 35 anos e garantia pública. Mostra o preço máximo da casa e o que o limita (taxa de esforço, entrada ou prazo), um simulador de prestação, a sensibilidade a taxa e prazo e um teste de stress.
+
+O rendimento é detetado dos movimentos e podes corrigi-lo na página. É uma simulação: a decisão é do banco. As regras mudam todos os anos, por isso confirma nas fontes antes de decidir.
+
+### Configuração
+
+Tudo o que a página grava vai para `data/config.json`:
+
+| Secção | Para quê |
+|---|---|
+| `credito` | Idade, rendimento líquido, outras prestações, taxa, prazo, tipo de taxa, primeira habitação, benefícios jovem, preço-alvo |
+| `orcamentos` | Limite mensal por categoria ou grupo, ex. `{"Supermercado": 300}` |
+| `objetivos` | Meses de reserva e a lista de objetivos (`nome`, `valor`, `data`) |
+
+Os grupos de categorias vêm de `src/financas/regras/categorias.toml`. Para os mudar, acrescenta uma tabela `[grupos]` a `data/categorias.toml`:
+
+```toml
+[grupos]
+"Essenciais" = ["Casa", "Supermercado", "Saúde"]
+```
 
 ## Dados privados
 
 Tudo o que é pessoal fica em `data/`, que está no `.gitignore`:
 
 - `data/financas.db`: a base SQLite;
-- `data/config.json`: sessões, ids e subscrições;
+- `data/config.json`: sessões, ids, subscrições, perfil de crédito, orçamentos e objetivos;
+- `data/categorias.toml`: as tuas regras e grupos de categorias;
 - `data/logs/`: os logs das corridas;
 - `data/NOTAS.md`: notas tuas, como as contas ligadas.
 

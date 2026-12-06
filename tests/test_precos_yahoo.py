@@ -103,4 +103,4 @@ def test_benchmark_e_a_pagina_usam_iwda_as_por_omissao():
 def test_readme_deixa_de_apontar_o_dashboard_para_iwda_uk():
     texto = Path(__file__).resolve().parents[1].joinpath("README.md").read_text(encoding="utf-8")
     assert "IWDA.AS" in texto
-    assert "IWDA.UK" not in texto.split("## Dashboard", 1)[1].split("## ", 1)[0]
+    assert "IWDA.UK" not in texto.split("## Página local", 1)[1].split("## ", 1)[0]
