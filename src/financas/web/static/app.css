@@ -596,3 +596,6 @@ td .linha-form input { width: 92px; }
 .orc-trilho.grande { height: 12px; }
 .perfil-form.uma-coluna { grid-template-columns: 1fr; }
 .perfil-form input[type="text"], .perfil-form input[type="date"] { width: 100%; }
+
+.espaco-v { height: 14px; }
+code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 6px; border-radius: 6px; background: var(--cartao-2); word-break: break-all; }

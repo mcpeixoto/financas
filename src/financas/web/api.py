@@ -959,6 +959,8 @@ def _acompanhar(proc) -> None:
 
 
 def iniciar_atualizacao(db, params: dict) -> dict:
+    if config.DATA.name.startswith("financas-demo-"):
+        raise ValueError("No modo demo não há contas para atualizar.")
     with _trava:
         if _atual["a_correr"]:
             return _estado_atualizacao()
@@ -1060,7 +1062,14 @@ def patrimonio_pagina(db, params: dict) -> dict:
     return _patrimonio(db, params)
 
 
+def definicoes(db, params: dict) -> dict:
+    from financas.web.objetivos import definicoes as _definicoes
+
+    return _definicoes(db, params)
+
+
 GET = {
+    "definicoes": definicoes,
     "geral": geral,
     "objetivos": objetivos_pagina,
     "patrimonio": patrimonio_pagina,

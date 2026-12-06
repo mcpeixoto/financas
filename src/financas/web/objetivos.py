@@ -191,3 +191,26 @@ def patrimonio(db, params: dict, hoje: date | None = None) -> dict:
         for p in posicoes[:8]
     ]
     return dados
+
+
+def definicoes(db, params: dict) -> dict:
+    """O que a página Definições mostra: grupos, regras de crédito e onde estão os dados."""
+    from importlib.metadata import PackageNotFoundError, version
+
+    from financas.categorias import carregar_grupos
+
+    por_grupo: dict[str, list[str]] = {}
+    for categoria, grupo in carregar_grupos().items():
+        por_grupo.setdefault(grupo, []).append(categoria)
+    regras = credito.carregar_regras()
+    try:
+        versao = version("financas")
+    except PackageNotFoundError:
+        versao = "?"
+    return {
+        "pasta": str(config.DATA),
+        "demo": config.DATA.name.startswith("financas-demo-"),
+        "versao": versao,
+        "grupos": [{"grupo": g, "categorias": sorted(c)} for g, c in sorted(por_grupo.items())],
+        "credito": {"validade": regras.validade, "fontes": regras.fontes, "dsti_max": regras.dsti_max, "ltv_max": regras.ltv_max},
+    }

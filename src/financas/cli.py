@@ -353,10 +353,19 @@ def cmd_relatorio(semanal: bool, semana: str | None, mes: str | None, com_valore
     return 0
 
 
-def cmd_web(porta: int) -> int:
-    """Abre a página local só em 127.0.0.1."""
+def cmd_web(porta: int, demo: bool = False) -> int:
+    """Abre a página local só em 127.0.0.1. Com ``demo``, usa dados inventados numa pasta temporária."""
     from financas.web.server import serve
 
+    if demo:
+        import tempfile
+
+        from financas import demo as exemplo
+
+        pasta = Path(tempfile.mkdtemp(prefix="financas-demo-"))
+        exemplo.gerar(pasta)
+        exemplo.ativar(pasta)
+        print(f"Modo demo: dados de exemplo em {pasta}. Abre http://127.0.0.1:{porta}")
     serve(porta)
     return 0
 
@@ -425,6 +434,7 @@ def main(argv: list[str] | None = None) -> int:
 
     web = sub.add_parser("web", help="abrir a página local")
     web.add_argument("--porta", type=int, default=8501)
+    web.add_argument("--demo", action="store_true", help="dados de exemplo, sem tocar nos teus")
 
     relatorio = sub.add_parser("relatorio", help="gerar o relatório semanal ou mensal em HTML")
     modo = relatorio.add_mutually_exclusive_group(required=True)
@@ -454,7 +464,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "dashboard":
         return cmd_dashboard(args.porta)
     if args.cmd == "web":
-        return cmd_web(args.porta)
+        return cmd_web(args.porta, demo=args.demo)
     return cmd_status()
 
 
