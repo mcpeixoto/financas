@@ -1042,8 +1042,28 @@ def _grupos_gastos(db, inicio: date, fim: date, esconder: bool) -> list[dict]:
     ]
 
 
+def objetivos_pagina(db, params: dict) -> dict:
+    from financas.web.objetivos import objetivos as _objetivos
+
+    return _objetivos(db, params)
+
+
+def gravar_objetivo(db, params: dict) -> dict:
+    from financas.web.objetivos import gravar_objetivo as _gravar
+
+    return _gravar(db, params)
+
+
+def patrimonio_pagina(db, params: dict) -> dict:
+    from financas.web.objetivos import patrimonio as _patrimonio
+
+    return _patrimonio(db, params)
+
+
 GET = {
     "geral": geral,
+    "objetivos": objetivos_pagina,
+    "patrimonio": patrimonio_pagina,
     "casa": casa,
     "orcamentos": orcamentos,
     "subscricoes": subscricoes_pagina,
@@ -1062,5 +1082,6 @@ POST = {
     "categoria": gravar_categoria,
     "credito": gravar_credito,
     "orcamento": gravar_orcamento,
+    "objetivo": gravar_objetivo,
     "atualizar": iniciar_atualizacao,
 }
