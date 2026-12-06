@@ -543,3 +543,41 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 
 .mini { display: inline-block; width: 56px; height: 6px; margin-left: 8px; vertical-align: middle; border-radius: 99px; background: var(--cartao-2); overflow: hidden; }
 .mini i { display: block; height: 100%; border-radius: 99px; background: var(--bom); }
+
+/* ---------- barras de progresso (limites, orçamentos) ---------- */
+
+.orc { display: grid; gap: 14px; }
+.orc-topo { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; margin-bottom: 6px; }
+.orc-topo span:last-child { color: var(--texto-2); }
+.orc-trilho { position: relative; height: 8px; border-radius: 99px; background: var(--cartao-2); }
+.orc-trilho i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; }
+.orc-trilho .proj { position: absolute; top: -3px; width: 2px; height: 14px; border-radius: 2px; background: var(--texto-3); }
+
+/* ---------- casa ---------- */
+
+.hero-casa { display: grid; grid-template-columns: minmax(260px, 1fr) 1.4fr; gap: 28px; align-items: center; background: linear-gradient(140deg, var(--acento-suave), var(--cartao) 70%); }
+.hero-explica { margin: 0; color: var(--texto-2); font-size: 14px; line-height: 1.6; }
+.sim { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap: 28px; }
+.sim-controlos { display: grid; gap: 18px; align-content: start; }
+.sim-campo { display: grid; gap: 6px; font-size: 13px; }
+.sim-rotulo { display: flex; justify-content: space-between; color: var(--texto-2); }
+.sim-rotulo output { color: var(--texto); font-weight: 640; }
+input[type="range"] { width: 100%; padding: 0; border: 0; background: none; accent-color: var(--acento); }
+.sim-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+.sim-kpis .kpi-valor { font-size: 20px; }
+table.stress { margin-top: 12px; max-width: 460px; }
+table.sens td, table.sens th { text-align: right; }
+table.sens td:first-child, table.sens th:first-child { text-align: left; }
+.linha-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.linha-form input { width: 160px; }
+.alvo-resposta { margin: 12px 0 0; font-size: 14px; }
+.perfil-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 18px; align-items: end; }
+.perfil-form input[type="number"] { width: 100%; }
+.campo-caixa { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texto); }
+.campo-caixa input { margin: 0; accent-color: var(--acento); }
+.bloco.destaque { border-color: var(--acento); }
+
+@media (max-width: 860px) {
+  .hero-casa, .sim { grid-template-columns: 1fr; }
+  .sim-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

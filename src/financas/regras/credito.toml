@@ -1,0 +1,62 @@
+# Regras públicas usadas pelo simulador de crédito habitação (Portugal, Continente).
+# Confirmadas a 2026-12-06. Mudam todos os anos: revê as fontes no início de cada ano.
+# Isto é uma simulação; a decisão é sempre do banco.
+
+validade = "regras em vigor a dezembro de 2026"
+
+[bdp]
+# Recomendação Macroprudencial n.º 1/2026 do Banco de Portugal, aplicável desde 2026-08-01.
+ltv_max = 0.90                # habitação própria e permanente; valor = mínimo entre preço e avaliação
+dsti_max = 0.45               # todas as prestações do mutuário / rendimento líquido
+choque_ate_5a_pp = 0.5        # taxa variável ou mista, prazo até 5 anos
+choque_5a_10a_pp = 1.0        # prazo de 5 a 10 anos
+choque_mais_10a_pp = 1.5      # prazo acima de 10 anos (taxa fixa: sem choque)
+prazo_max_anos = 40
+prazo_por_idade = [
+  { idade_ate = 35, anos = 40 },
+  { idade_ate = 200, anos = 35 },
+]
+idade_fim_max = 75            # prática bancária comum, não é regra do BdP (o BdP reduz o rendimento acima dos 70)
+
+[imt_hpp]
+# CIMT, Tabela I (habitação própria e permanente, Continente), valores de 2026 (Lei 73-A/2025, OE 2026).
+escaloes = [
+  { limite = 106346, taxa = 0.00, parcela_abater = 0.00 },
+  { limite = 145470, taxa = 0.02, parcela_abater = 2126.92 },
+  { limite = 198347, taxa = 0.05, parcela_abater = 6491.02 },
+  { limite = 330539, taxa = 0.07, parcela_abater = 10457.96 },
+  { limite = 660982, taxa = 0.08, parcela_abater = 13763.35 },
+  { limite = 1150853, taxa = 0.06, taxa_unica = true },
+  { taxa = 0.075, taxa_unica = true },
+]
+
+[imposto_selo]
+compra = 0.008                # TGIS verba 1.1, sobre o preço
+credito = 0.006               # verba 17.1.3, crédito a 5 anos ou mais, sobre o capital
+juros = 0.04                  # verba 17.3.1, sobre cada pagamento de juros (prática bancária; ver fontes)
+
+[jovem]
+# CIMT art. 9.º (DL 48-A/2024): até 35 anos, primeira habitação própria e permanente, não dependente no IRS.
+idade_max = 35
+isencao_total_ate = 330539    # IMT e Selo da compra isentos até aqui (2026)
+isencao_parcial_ate = 660982  # entre os dois limites paga só sobre o excedente
+# Garantia pública (DL 44/2024): até 15% do empréstimo, permite 100% de financiamento,
+# casas até 450 000 €, rendimento coletável até ao 8.º escalão do IRS.
+# Contratos até 2026-12-31 (prorrogação até 2027-12-31 anunciada, ainda não publicada).
+garantia_pct = 0.10           # LTV 90% + garantia até 100%
+garantia_preco_max = 450000
+
+[custos_indicativos]
+# Indicativos: confirma no preçário de cada banco.
+casa_pronta_compra_com_mutuo = 700
+avaliacao = 300
+comissoes_bancarias = 500
+
+[fontes]
+bdp = "https://www.esrb.europa.eu/pub/pdf/other/Esrb.notification260702_Othermacroprudentialmeasures_PT~155a9efa59.en.pdf"
+bdp_pagina = "https://www.bportugal.pt/page/limites-ao-racio-ltv-ao-dsti-e-maturidade"
+imt = "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Oficio_circulado_40129_2026.pdf"
+imposto_selo = "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/selo/Pages/ccod-selo-tabgiselo.aspx"
+isencao_jovem = "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cimt/Pages/cimt9.aspx"
+garantia_publica = "https://portugal.gov.pt/gc24/comunicacao/noticias/garantia-publica-o-que-e-e-como-funciona"
+casa_pronta = "https://www2.gov.pt/pt/servicos/usar-o-servico-casa-pronta"

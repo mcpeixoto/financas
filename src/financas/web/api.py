@@ -994,8 +994,21 @@ def fluxo(db, params: dict) -> dict:
     return _fluxo(db, params)
 
 
+def casa(db, params: dict) -> dict:
+    from financas.web.casa import casa as _casa
+
+    return _casa(db, params)
+
+
+def gravar_credito(db, params: dict) -> dict:
+    from financas.web.casa import gravar_credito as _gravar
+
+    return _gravar(db, params)
+
+
 GET = {
     "geral": geral,
+    "casa": casa,
     "mes": mes,
     "fluxo": fluxo,
     "resumo": resumo,
@@ -1009,5 +1022,6 @@ GET = {
 
 POST = {
     "categoria": gravar_categoria,
+    "credito": gravar_credito,
     "atualizar": iniciar_atualizacao,
 }
