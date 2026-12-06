@@ -218,3 +218,32 @@ def test_cli_web_chama_serve(monkeypatch):
     assert main(["web", "--porta", "9123"]) == 0
     assert main(["web"]) == 0
     assert chamadas == [9123, 8501]
+
+
+def test_estaticos_em_subpastas_e_so_js_e_css(tmp_path, monkeypatch):
+    httpd = _servidor(tmp_path, monkeypatch)
+    porta = httpd.server_address[1]
+    try:
+        estado, _cabecas, corpo = _pedir(porta, "GET", "/")
+        texto = corpo.decode("utf-8")
+        scripts = re.findall(r'src="/static/([^"]+)"', texto)
+        assert "js/nucleo.js" in scripts and "js/vistas/geral.js" in scripts
+        for nome in scripts:
+            estado, cabecas, _js = _pedir(porta, "GET", "/static/" + nome)
+            assert estado == 200, nome
+            assert cabecas["content-type"].startswith("text/javascript")
+        estado, cabecas, _css = _pedir(porta, "GET", "/static/app.css")
+        assert estado == 200 and cabecas["content-type"].startswith("text/css")
+        for caminho in (
+            "/static/js/../app.js",
+            "/static/js/%2e%2e/%2e%2e/server.py",
+            "/static/../server.py",
+            "/static/index.html",
+            "/static/js/nao-existe.js",
+            "/static/a/b/c/d.js",
+        ):
+            estado, _cabecas, _corpo = _pedir(porta, "GET", caminho)
+            assert estado == 404, caminho
+    finally:
+        httpd.shutdown()
+        httpd.server_close()

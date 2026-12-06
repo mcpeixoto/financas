@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,6 +14,8 @@ from financas.web import api
 
 PASTA = Path(__file__).resolve().parent / "static"
 _PLOTLY: bytes | None = None
+# Só ficheiros .js e .css da pasta static, com nomes simples e no máximo duas pastas.
+_ESTATICO = re.compile(r"(?:[a-z0-9_-]+/){0,2}[a-z0-9_.-]+\.(?:js|css)")
 
 
 class Servidor(ThreadingHTTPServer):
@@ -182,14 +185,11 @@ class Tratador(BaseHTTPRequestHandler):
             self.rfile.read(tamanho)
 
     def _estatico(self, nome: str) -> None:
-        if not nome or "/" in nome or "\\" in nome:
-            self._json(404, {"erro": "não encontrado"})
-            return
         if nome == "plotly.min.js":
             extra = {"Cache-Control": "max-age=86400"}
             self._enviar(200, _bytes_plotly(), "text/javascript; charset=utf-8", extra)
             return
-        if nome not in {"app.js", "app.css"}:
+        if not _ESTATICO.fullmatch(nome or ""):
             self._json(404, {"erro": "não encontrado"})
             return
         tipo = "text/javascript; charset=utf-8" if nome.endswith(".js") else "text/css; charset=utf-8"
