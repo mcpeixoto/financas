@@ -976,7 +976,14 @@ def iniciar_atualizacao(db, params: dict) -> dict:
     return consultar_atualizacao(db, params)
 
 
+def geral(db, params: dict) -> dict:
+    from financas.web.geral import geral as _geral
+
+    return _geral(db, params)
+
+
 GET = {
+    "geral": geral,
     "resumo": resumo,
     "investimentos": investimentos,
     "posicoes": posicoes,

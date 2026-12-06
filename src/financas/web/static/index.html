@@ -4,29 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finanças</title>
+<script>
+  /* Aplica o tema antes de pintar, para não piscar. */
+  try {
+    var t = localStorage.getItem("financas.tema") || "auto";
+    if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  } catch (e) { /* fica o tema do sistema */ }
+</script>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<header class="topo">
-  <div class="miolo topo-miolo">
-    <strong class="marca">Finanças</strong>
-    <nav>
-      <a href="#resumo">Resumo</a>
-      <a href="#investimentos">Investimentos</a>
-      <a href="#posicoes">Posições</a>
-      <a href="#gastos">Gastos</a>
-      <a href="#movimentos">Movimentos</a>
-      <a href="#estado">Estado</a>
-    </nav>
-    <div class="acoes">
-      <button type="button" id="atualizar">Atualizar agora</button>
-      <label class="interruptor"><input type="checkbox" id="esconder" checked> Esconder valores</label>
-    </div>
+<div class="app">
+  <aside class="lateral" id="lateral">
+    <a class="marca" href="#resumo"><span class="logo" aria-hidden="true"></span>Finanças</a>
+    <nav class="nav" id="nav" aria-label="Páginas"></nav>
+  </aside>
+  <div class="coluna">
+    <header class="topo">
+      <button type="button" class="botao icone-so menu" id="menu" aria-label="Abrir menu" aria-controls="lateral" aria-expanded="false"></button>
+      <button type="button" class="pesquisa" id="abrir-paleta" aria-label="Pesquisar">
+        <span class="lupa" aria-hidden="true"></span><span class="texto">Pesquisar páginas e movimentos…</span><kbd>⌘K</kbd>
+      </button>
+      <div class="espaco"></div>
+      <label class="botao interruptor" title="Esconder os valores em euros (tecla e)">
+        <input type="checkbox" id="esconder"> Esconder valores
+      </label>
+      <div class="seg" id="tema" role="group" aria-label="Tema">
+        <button type="button" data-tema="light" title="Claro">Claro</button>
+        <button type="button" data-tema="dark" title="Escuro">Escuro</button>
+        <button type="button" data-tema="auto" title="Igual ao sistema">Auto</button>
+      </div>
+      <button type="button" class="botao primario" id="atualizar">Atualizar agora</button>
+    </header>
+    <p id="progresso" class="progresso" hidden aria-live="polite"></p>
+    <main id="painel" class="painel"></main>
   </div>
-  <p id="progresso" class="progresso miolo" hidden aria-live="polite"></p>
-</header>
-<main id="painel" class="miolo"></main>
+</div>
+<dialog id="paleta" class="paleta" aria-label="Pesquisar">
+  <input type="search" id="paleta-texto" placeholder="Ir para uma página ou pesquisar movimentos…" autocomplete="off">
+  <ul id="paleta-lista" role="listbox"></ul>
+  <p class="paleta-dica">↑↓ para escolher · Enter para abrir · Esc para fechar · <kbd>g</kbd> + letra salta de página</p>
+</dialog>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<noscript><a href="#resumo">Resumo</a></noscript>
 <script src="/static/plotly.min.js"></script>
+<script src="/static/js/nucleo.js"></script>
+<script src="/static/js/ui.js"></script>
+<script src="/static/js/vistas/geral.js"></script>
+<script src="/static/js/vistas/patrimonio.js"></script>
+<script src="/static/js/vistas/investimentos.js"></script>
+<script src="/static/js/vistas/posicoes.js"></script>
+<script src="/static/js/vistas/gastos.js"></script>
+<script src="/static/js/vistas/movimentos.js"></script>
+<script src="/static/js/vistas/estado.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>
