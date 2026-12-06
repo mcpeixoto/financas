@@ -9,6 +9,8 @@ const COR_REALIZADO = "#00b894";
 const COR_INDICE = "#6a4ce2";
 
 const memoria = new Map();
+/* Parâmetros de cada página nova (mês escolhido, período...). */
+const ESTADO_PAGINA = {};
 const ordemTabelas = { posicoes: { chave: "peso", dir: -1 } };
 const graficos = [];
 const gastosEstado = { periodo: "este mês", inicio: "", fim: "", freq: "mes" };
@@ -476,7 +478,7 @@ function queryDe(nome) {
       limite: String(movEstado.limite),
     };
   }
-  return {};
+  return Object.assign({}, ESTADO_PAGINA[nome] || {});
 }
 
 function queryComEsconder(nome) {
