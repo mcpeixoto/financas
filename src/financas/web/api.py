@@ -779,6 +779,7 @@ def gastos(db, params: dict) -> dict:
         "receitas_gastos": _receitas_gastos(db, inicio, fim, esconder),
         "comparacao": comparacao,
         "frases": list(estatisticas_curiosas(db, inicio, fim)),
+        "grupos": _grupos_gastos(db, inicio, fim, esconder),
     }
 
 
@@ -1006,9 +1007,46 @@ def gravar_credito(db, params: dict) -> dict:
     return _gravar(db, params)
 
 
+def orcamentos(db, params: dict) -> dict:
+    from financas.web.planeamento import orcamentos as _orcamentos
+
+    return _orcamentos(db, params)
+
+
+def gravar_orcamento(db, params: dict) -> dict:
+    from financas.web.planeamento import gravar_orcamento as _gravar
+
+    return _gravar(db, params)
+
+
+def subscricoes_pagina(db, params: dict) -> dict:
+    from financas.web.planeamento import subscricoes as _subscricoes
+
+    return _subscricoes(db, params)
+
+
+def _grupos_gastos(db, inicio: date, fim: date, esconder: bool) -> list[dict]:
+    from financas.planeamento import por_grupo
+
+    grupos = por_grupo(db, inicio, fim)
+    total = sum((bloco["total"] for bloco in grupos.values()), start=Decimal(0))
+    return [
+        {
+            "nome": nome,
+            "valor": None if esconder else float(bloco["total"]),
+            "peso": _razao(bloco["total"], total),
+            "cor": _cor(nome),
+            "categorias": sorted(bloco["categorias"], key=lambda c: -bloco["categorias"][c]),
+        }
+        for nome, bloco in grupos.items()
+    ]
+
+
 GET = {
     "geral": geral,
     "casa": casa,
+    "orcamentos": orcamentos,
+    "subscricoes": subscricoes_pagina,
     "mes": mes,
     "fluxo": fluxo,
     "resumo": resumo,
@@ -1023,5 +1061,6 @@ GET = {
 POST = {
     "categoria": gravar_categoria,
     "credito": gravar_credito,
+    "orcamento": gravar_orcamento,
     "atualizar": iniciar_atualizacao,
 }

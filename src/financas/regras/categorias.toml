@@ -70,3 +70,11 @@ padrao = 'levantamento|atm|numer[aá]rio'
 categoria = "Comissões e impostos"
 tipo = "gasto"
 padrao = 'comiss|imposto|selo|at -'
+
+# Grupos para ver os gastos de cima. Uma categoria sem grupo aparece sozinha.
+# Em data/categorias.toml podes juntar as tuas categorias com outra tabela [grupos].
+[grupos]
+"Essenciais" = ["Casa", "Supermercado", "Saúde", "Transportes", "Comissões e impostos"]
+"Estilo de vida" = ["Restauração", "Lazer", "Viagens", "Compras"]
+"Tecnologia e subscrições" = ["Tecnologia e subscrições"]
+"Dinheiro vivo" = ["Levantamentos"]

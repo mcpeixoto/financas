@@ -83,6 +83,31 @@ def carregar_regras() -> Regras:
     return Regras(pessoais, genericas, contas)
 
 
+def _ler_grupos(documento: dict) -> dict[str, str]:
+    """``[grupos]`` no TOML: nome do grupo → lista de categorias. Devolve categoria → grupo."""
+    mapa: dict[str, str] = {}
+    for grupo, categorias in (documento.get("grupos") or {}).items():
+        for categoria in categorias or []:
+            mapa[str(categoria).casefold()] = str(grupo)
+    return mapa
+
+
+def carregar_grupos() -> dict[str, str]:
+    """Categoria (em minúsculas) → grupo. Os grupos pessoais sobrepõem-se aos genéricos."""
+    texto = files("financas.regras").joinpath("categorias.toml").read_text(encoding="utf-8")
+    mapa = _ler_grupos(tomllib.loads(texto))
+    caminho = config.DATA / "categorias.toml"
+    if caminho.is_file():
+        mapa.update(_ler_grupos(tomllib.loads(caminho.read_text(encoding="utf-8"))))
+    return mapa
+
+
+def grupo_de(categoria: str, grupos: dict[str, str] | None = None) -> str:
+    """Grupo de uma categoria. Uma categoria sem grupo é o seu próprio grupo."""
+    grupos = carregar_grupos() if grupos is None else grupos
+    return grupos.get((categoria or "").casefold(), categoria or "Outros")
+
+
 def _primeira(descricao: str, regras: tuple[Regra, ...]) -> Classe | None:
     for regra in regras:
         if regra.padrao.search(descricao):

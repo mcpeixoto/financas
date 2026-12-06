@@ -581,3 +581,12 @@ table.sens td:first-child, table.sens th:first-child { text-align: left; }
   .hero-casa, .sim { grid-template-columns: 1fr; }
   .sim-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.grupos { display: grid; gap: 6px; }
+.grupo-cats { margin: -2px 0 4px; padding-left: 23px; }
+
+button.ligacao { background: none; border: 0; padding: 0; color: var(--acento); font: inherit; font-size: 12px; cursor: pointer; }
+button.ligacao:hover { text-decoration: underline; }
+.orc-linha .meta { margin: 5px 0 0; }
+td .linha-form { flex-wrap: nowrap; justify-content: flex-end; }
+td .linha-form input { width: 92px; }

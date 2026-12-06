@@ -12,9 +12,7 @@ function vistaGastos(dados) {
     raiz.append(lista);
   }
   raiz.append(cartao("Taxa de poupança", fmtPct(dados.taxa_poupanca)));
-  const donut = h("div");
-  desenharDonut(donut, dados.categorias || []);
-  raiz.append(seccao("Por categoria", donut));
+  raiz.append(blocoGastosAgrupados(dados));
   const esconder = esconderLigado();
   const barras = h("div");
   const empilhado = (dados.empilhado || []).map((serie) => ({
@@ -161,3 +159,31 @@ function tabelaComparacao(linhas) {
   return h("div", { class: "tabela-wrap" }, h("table", {}, h("thead", {}, cabeca), corpo));
 }
 
+
+/* Gastos por grupo ou por categoria. Um grupo mostra as suas categorias; uma categoria abre os movimentos. */
+function blocoGastosAgrupados(dados) {
+  const porGrupo = gastosEstado.agrupar !== "categoria";
+  const corpo = porGrupo
+    ? h("div", { class: "grupos" }, (dados.grupos || []).map((grupo) => {
+        const linha = barrasLista([grupo]);
+        const filhas = (grupo.categorias || []).filter((nome) => nome !== grupo.nome);
+        return h("div", { class: "grupo-item" }, linha, filhas.length ? h("p", { class: "meta grupo-cats", text: filhas.join(" · ") }) : null);
+      }))
+    : barrasLista(dados.categorias || [], (item) => abrirMovimentos({ categoria: item.nome === "Outros" ? "" : item.nome, inicio: dados.inicio, fim: dados.fim }));
+  if (porGrupo && dados.grupos && dados.grupos.length) {
+    const maximo = Math.max(...dados.grupos.map((g) => Number(g.peso || 0)), 0.0001);
+    corpo.querySelectorAll(".enchimento").forEach((barra, i) => {
+      barra.style.width = ((Number(dados.grupos[i].peso || 0) / maximo) * 100).toFixed(1) + "%";
+    });
+  }
+  return bloco({
+    titulo: porGrupo ? "Por grupo" : "Por categoria",
+    pergunta: porGrupo ? "Os grupos juntam categorias parecidas (editáveis em categorias.toml)" : "Clica numa categoria para ver os movimentos",
+    acao: segmentado([["grupo", "Grupo"], ["categoria", "Categoria"]], porGrupo ? "grupo" : "categoria", (valor) => {
+      gastosEstado.agrupar = valor;
+      renderAtual();
+    }, "Agrupar"),
+    corpo: (porGrupo ? dados.grupos : dados.categorias) && (porGrupo ? dados.grupos : dados.categorias).length ? corpo : vazio("Sem gastos neste período."),
+    classe: "seccao",
+  });
+}
