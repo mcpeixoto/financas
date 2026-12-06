@@ -28,6 +28,7 @@ function vistaPatrimonio(dados) {
     raiz.append(h("p", { class: "nota", text: "Algumas fontes foram preenchidas com o último valor conhecido, para o total não saltar quando uma fonte falta num dia." }));
   }
   raiz.append(blocoVeredicto(dados.veredicto));
+  raiz.append(grelha(blocoLiquidez(dados), blocoConcentracao(dados), blocoVariacoes(dados, esconder)));
   const area = h("div");
   const serie = dados.serie || {};
   desenharArea(area, serie.datas || [], serie.series || [], serie.unidade);
@@ -79,3 +80,47 @@ function blocoAvisos(avisos) {
   return bloco;
 }
 
+
+const CORES_LIQUIDEZ = { "Já": "#00b894", "Em dias": "#257de0", "Resgatável": "#f2a600", Outros: "#a3a19a" };
+
+function blocoLiquidez(dados) {
+  const itens = (dados.liquidez || []).map((item) => Object.assign({}, item, { cor: CORES_LIQUIDEZ[item.nome] || "#a3a19a" }));
+  return bloco({
+    titulo: "Quão depressa chego ao dinheiro",
+    pergunta: "Já: contas e cash · Em dias: vender ações, ETF ou bitcoin · Resgatável: certificados de aforro",
+    corpo: barrasLista(itens),
+    classe: "c6",
+  });
+}
+
+function blocoConcentracao(dados) {
+  const itens = (dados.concentracao || []).map((item, i) => Object.assign({}, item, { cor: i === 0 && item.peso > 0.1 ? "#f47230" : "#257de0" }));
+  return bloco({
+    titulo: "Onde estou mais exposto",
+    pergunta: "As maiores posições, em peso no património total",
+    acao: h("a", { href: "#posicoes", text: "Posições" }),
+    corpo: itens.length ? barrasLista(itens) : vazio("Sem posições."),
+    classe: "c6",
+  });
+}
+
+function blocoVariacoes(dados, esconder) {
+  const lista = (dados.variacoes || []).slice().reverse();
+  const corpo = lista.length
+    ? h("div", { class: "tabela-wrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, ["Mês", "Variação", "Do que poupei", "Dos mercados", "%"].map((t, i) => h("th", { class: i ? "num" : "", text: t })))),
+        h("tbody", {}, lista.map((v) => h("tr", {},
+          h("td", {}, nomeMes(v.mes).replace(/^./, (c) => c.toUpperCase()) + " " + v.mes.slice(0, 4), v.parcial ? h("span", { class: "est", text: "a decorrer" }) : null),
+          h("td", { class: "num " + (v.delta == null ? "" : v.delta >= 0 ? "pos" : "neg"), text: eurInteiro(v.delta) }),
+          h("td", { class: "num", text: eurInteiro(v.poupanca) }),
+          h("td", { class: "num " + (v.valorizacao == null ? "" : v.valorizacao >= 0 ? "pos" : "neg"), text: eurInteiro(v.valorizacao) }),
+          h("td", { class: "num", text: fmtPct(v.delta_pct) }),
+        )))))
+    : vazio("Ainda não há dois meses com snapshots para comparar.");
+  return bloco({
+    titulo: "De onde veio a variação",
+    pergunta: esconder ? "Percentagens apenas" : "Variação do património em cada mês: a parte que poupaste e a que os mercados deram (ou tiraram)",
+    corpo,
+    classe: "c12",
+  });
+}

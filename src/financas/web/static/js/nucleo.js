@@ -498,7 +498,7 @@ function urlDe(nome, params) {
 }
 
 /* Páginas cujo pedido à API tem outro nome. */
-const API_DE = { resumo: "geral", patrimonio: "resumo" };
+const API_DE = { resumo: "geral" };
 
 async function obter(nome) {
   const url = urlDe(API_DE[nome] || nome, queryComEsconder(nome));

@@ -590,3 +590,9 @@ button.ligacao:hover { text-decoration: underline; }
 .orc-linha .meta { margin: 5px 0 0; }
 td .linha-form { flex-wrap: nowrap; justify-content: flex-end; }
 td .linha-form input { width: 92px; }
+
+.objetivos { display: grid; gap: 20px; }
+.objetivo { display: grid; gap: 8px; }
+.orc-trilho.grande { height: 12px; }
+.perfil-form.uma-coluna { grid-template-columns: 1fr; }
+.perfil-form input[type="text"], .perfil-form input[type="date"] { width: 100%; }
