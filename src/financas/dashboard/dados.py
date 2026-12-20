@@ -217,6 +217,19 @@ def _comuns(esquerda: dict, direita: dict) -> tuple[Decimal, Decimal] | None:
     return base, atual
 
 
+def levar_para_a_frente(serie) -> list[tuple[date, dict[str, Decimal], Decimal]]:
+    """Cada fonte que falta num dia fica com o último valor conhecido.
+
+    Não preenche para trás: uma fonte ligada a meio não pode parecer um ganho.
+    """
+    conhecidos: dict[str, Decimal] = {}
+    saida = []
+    for dia, por_fonte, _total in serie:
+        conhecidos.update(por_fonte)
+        saida.append((dia, dict(conhecidos), sum(conhecidos.values(), start=Decimal(0))))
+    return saida
+
+
 def variacao_patrimonio(serie) -> VariacaoPatrimonio:
     if not serie:
         return VariacaoPatrimonio(Decimal(0), None, None, None, None, None, None, None)
@@ -379,6 +392,26 @@ def avisos_ultimo_run(db) -> list[tuple[str, str, str]]:
         for fonte, estado, avisos in db.execute(
             "SELECT source, status, warnings FROM run_status WHERE run_id = ? ORDER BY source",
             (linha[0],),
+        )
+    ]
+
+
+def estados_por_fonte(db) -> list[tuple[str, str, str]]:
+    """O resultado da última vez que cada fonte foi consultada.
+
+    A corrida semanal só consulta os bancos, por isso a última corrida não chega.
+    """
+    existe = db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'run_status'"
+    ).fetchone()
+    if existe is None:
+        return []
+    return [
+        (fonte, estado or "", avisos or "")
+        for fonte, estado, avisos in db.execute(
+            "SELECT s.source, s.status, s.warnings FROM run_status s "
+            "JOIN (SELECT source, MAX(run_id) AS ultimo FROM run_status GROUP BY source) u "
+            "ON u.source = s.source AND u.ultimo = s.run_id ORDER BY s.source"
         )
     ]
 

@@ -20,7 +20,8 @@ from financas.analise import (
 )
 from financas.dashboard.dados import (
     COR_OUTROS,
-    avisos_ultimo_run,
+    estados_por_fonte,
+    levar_para_a_frente,
     cor,
     gravar_regra,
     listar_movimentos,
@@ -385,15 +386,17 @@ def resumo(db, params: dict) -> dict:
     esconder = _esconder(params)
     serie = patrimonio_serie(db)
     cheia, preenchida = preencher_patrimonio(serie)
-    variacao = variacao_patrimonio(serie)
+    variacao = variacao_patrimonio(levar_para_a_frente(serie))
     ultimos, ultima_corrida = _ultimo_por_fonte(db)
+    estados = estados_por_fonte(db)
+    consultadas_ok = {fonte for fonte, estado, _texto in estados if estado == "ok"}
     total = sum((valor for valor, _dia_fonte in ultimos.values()), start=Decimal(0))
     fontes = []
     desatualizadas = []
     for fonte in ordered_sources(ultimos):
         valor, dia_fonte = ultimos[fonte]
         atrasada = dia_fonte is not None and ultima_corrida is not None and dia_fonte < ultima_corrida
-        if atrasada:
+        if atrasada and fonte not in consultadas_ok:
             desatualizadas.append(fonte)
         fontes.append(
             {
@@ -438,8 +441,8 @@ def resumo(db, params: dict) -> dict:
     ]
     avisos = []
     ok = 0
-    for fonte, estado, texto in avisos_ultimo_run(db):
-        if estado == "ok":
+    for fonte, estado, texto in estados:
+        if estado == "ok" and fonte in ultimos:
             ok += 1
         avisos.append(
             {
