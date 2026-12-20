@@ -51,7 +51,7 @@ function listaPesos(fontes) {
     if (fonte.desatualizada_desde) {
       item.append(" ", h("span", {
         class: "desatualizada",
-        title: "Esta fonte falhou na última corrida.",
+        title: "Último valor conhecido desta fonte.",
         text: "(valor de " + fmtData(fonte.desatualizada_desde).slice(0, 5) + ")",
       }));
     }
